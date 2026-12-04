@@ -1,3 +1,4 @@
+import cn from "classnames";
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import styles from "./TimeChart.module.css";
 
@@ -88,6 +89,10 @@ export function TimeChart({
 	const ticksRef = useRef<SVGGElement>(null);
 	const [width, setWidth] = useState(600);
 	const [hover, setHover] = useState<{ i: number; x: number } | null>(null);
+	const [hiddenKeys, setHiddenKeys] = useState<string[]>([]);
+	const visible = useMemo(() => series.filter((s) => !hiddenKeys.includes(s.key)), [series, hiddenKeys]);
+	const toggleSeries = (key: string) =>
+		setHiddenKeys((keys) => (keys.includes(key) ? keys.filter((k) => k !== key) : [...keys, key]));
 
 	useEffect(() => {
 		const el = wrapRef.current;
@@ -113,7 +118,7 @@ export function TimeChart({
 
 	const { layers, yMax } = useMemo(() => {
 		const acc = new Array(n).fill(0);
-		const out = series.map((s) => {
+		const out = visible.map((s) => {
 			const lower = stacked ? [...acc] : new Array(n).fill(0);
 			const upper = s.values.map((v, i) => (stacked ? acc[i] + (v || 0) : v || 0));
 			if (stacked) {
@@ -123,7 +128,7 @@ export function TimeChart({
 		});
 		const max = Math.max(0, ...out.flatMap((l) => l.upper));
 		return { layers: out, yMax: niceMax(max) };
-	}, [series, stacked, n]);
+	}, [visible, stacked, n]);
 
 	// Current view: right edge time and y scale, eased toward their targets
 	const view = useRef({ end: live ? liveEnd() : t0 + staticSpan, yMax, last: 0 });
@@ -215,12 +220,24 @@ export function TimeChart({
 		<div className={styles.wrap} ref={wrapRef}>
 			{series.length > 1 && (
 				<div className={styles.legend}>
-					{series.map((s) => (
-						<span key={s.key} className={styles.legendItem}>
-							<span className={styles.swatch} style={{ background: s.color }} />
-							{s.label}
-						</span>
-					))}
+					{series.map((s) => {
+						const off = hiddenKeys.includes(s.key);
+						return (
+							<button
+								key={s.key}
+								type="button"
+								className={cn(styles.legendItem, off && styles.legendOff)}
+								aria-pressed={!off}
+								onClick={() => toggleSeries(s.key)}
+							>
+								<span
+									className={styles.swatch}
+									style={{ background: off ? "var(--tblr-secondary)" : s.color }}
+								/>
+								{s.label}
+							</button>
+						);
+					})}
 				</div>
 			)}
 			<svg width={width} height={height} role="img" aria-label={ariaLabel} className={styles.svg}>
@@ -316,12 +333,9 @@ export function TimeChart({
 				/>
 			</svg>
 			{hover !== null && hoverIdx !== null && (
-				<div
-					className={styles.tooltip}
-					style={flip ? { right: width - hover.x + 12 } : { left: hover.x + 12 }}
-				>
+				<div className={styles.tooltip} style={flip ? { right: width - hover.x + 12 } : { left: hover.x + 12 }}>
 					<div className={styles.tooltipTitle}>{fmtTimeFull(times[hoverIdx])}</div>
-					{[...series].reverse().map((s) => (
+					{[...visible].reverse().map((s) => (
 						<div key={s.key} className={styles.tooltipRow}>
 							<span className={styles.swatch} style={{ background: s.color }} />
 							<span>{s.label}</span>
