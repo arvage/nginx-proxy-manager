@@ -752,11 +752,32 @@
 	"plus.dash.bans-sub": {
 		"defaultMessage": "{auto} banned automatically"
 	},
+	"plus.dash.certs-expiring": {
+		"defaultMessage": "{count} expiring soon"
+	},
+	"plus.dash.certs-next": {
+		"defaultMessage": "next: {domain} · {time}"
+	},
 	"plus.dash.error-rate": {
 		"defaultMessage": "{pct}% error rate"
 	},
+	"plus.dash.hosts-offline": {
+		"defaultMessage": "{count} offline"
+	},
+	"plus.dash.hosts-sub": {
+		"defaultMessage": "{redirection} redirects · {stream} streams · {dead} 404s"
+	},
+	"plus.dash.last15m": {
+		"defaultMessage": "last 15 minutes"
+	},
+	"plus.dash.monitors-allup": {
+		"defaultMessage": "all up"
+	},
 	"plus.dash.monitors-down": {
 		"defaultMessage": "{count, plural, one {# monitor DOWN} other {# monitors DOWN}}"
+	},
+	"plus.dash.monitors-down-chip": {
+		"defaultMessage": "{count} down"
 	},
 	"plus.dash.monitors-none": {
 		"defaultMessage": "No uptime monitors"

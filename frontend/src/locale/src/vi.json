@@ -752,11 +752,32 @@
 	"plus.dash.bans-sub": {
 		"defaultMessage": "{auto} bị chặn tự động"
 	},
+	"plus.dash.certs-expiring": {
+		"defaultMessage": "{count} sắp hết hạn"
+	},
+	"plus.dash.certs-next": {
+		"defaultMessage": "tiếp theo: {domain} · {time}"
+	},
 	"plus.dash.error-rate": {
 		"defaultMessage": "Tỷ lệ lỗi {pct}%"
 	},
+	"plus.dash.hosts-offline": {
+		"defaultMessage": "{count} ngoại tuyến"
+	},
+	"plus.dash.hosts-sub": {
+		"defaultMessage": "{redirection} chuyển hướng · {stream} luồng · {dead} 404"
+	},
+	"plus.dash.last15m": {
+		"defaultMessage": "15 phút vừa qua"
+	},
+	"plus.dash.monitors-allup": {
+		"defaultMessage": "tất cả hoạt động"
+	},
 	"plus.dash.monitors-down": {
 		"defaultMessage": "{count, plural, other {# giám sát NGỪNG HOẠT ĐỘNG}}"
+	},
+	"plus.dash.monitors-down-chip": {
+		"defaultMessage": "{count} ngừng hoạt động"
 	},
 	"plus.dash.monitors-none": {
 		"defaultMessage": "Chưa có giám sát hoạt động"
