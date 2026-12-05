@@ -905,8 +905,17 @@
 	"plus.menu.notifications": {
 		"defaultMessage": "Teavitused"
 	},
+	"plus.menu.observe": {
+		"defaultMessage": "Vaatlus"
+	},
+	"plus.menu.protect": {
+		"defaultMessage": "Kaitse"
+	},
 	"plus.menu.security": {
 		"defaultMessage": "Turvalisus"
+	},
+	"plus.menu.system": {
+		"defaultMessage": "Süsteem"
 	},
 	"plus.menu.traffic": {
 		"defaultMessage": "Reaalajas liiklus"

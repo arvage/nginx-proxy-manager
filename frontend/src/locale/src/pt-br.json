@@ -905,8 +905,17 @@
 	"plus.menu.notifications": {
 		"defaultMessage": "Notifications"
 	},
+	"plus.menu.observe": {
+		"defaultMessage": "Observar"
+	},
+	"plus.menu.protect": {
+		"defaultMessage": "Proteger"
+	},
 	"plus.menu.security": {
 		"defaultMessage": "Security"
+	},
+	"plus.menu.system": {
+		"defaultMessage": "Sistema"
 	},
 	"plus.menu.traffic": {
 		"defaultMessage": "Live Traffic"
