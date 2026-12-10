@@ -905,8 +905,17 @@
 	"plus.menu.notifications": {
 		"defaultMessage": "Thông báo"
 	},
+	"plus.menu.observe": {
+		"defaultMessage": "Quan sát"
+	},
+	"plus.menu.protect": {
+		"defaultMessage": "Bảo vệ"
+	},
 	"plus.menu.security": {
 		"defaultMessage": "Bảo mật"
+	},
+	"plus.menu.system": {
+		"defaultMessage": "Hệ thống"
 	},
 	"plus.menu.traffic": {
 		"defaultMessage": "Lưu lượng trực tiếp"
