@@ -752,11 +752,32 @@
 	"plus.dash.bans-sub": {
 		"defaultMessage": "{auto} keelatud automaatselt"
 	},
+	"plus.dash.certs-expiring": {
+		"defaultMessage": "{count} aegub peagi"
+	},
+	"plus.dash.certs-next": {
+		"defaultMessage": "järgmine: {domain} · {time}"
+	},
 	"plus.dash.error-rate": {
 		"defaultMessage": "{pct}% vigu"
 	},
+	"plus.dash.hosts-offline": {
+		"defaultMessage": "{count} maas"
+	},
+	"plus.dash.hosts-sub": {
+		"defaultMessage": "{redirection} ümbersuunamist · {stream} voogu · {dead} 404"
+	},
+	"plus.dash.last15m": {
+		"defaultMessage": "viimased 15 minutit"
+	},
+	"plus.dash.monitors-allup": {
+		"defaultMessage": "kõik töötavad"
+	},
 	"plus.dash.monitors-down": {
 		"defaultMessage": "{count, plural, one {# monitor MAAS} other {# monitori MAAS}}"
+	},
+	"plus.dash.monitors-down-chip": {
+		"defaultMessage": "{count} maas"
 	},
 	"plus.dash.monitors-none": {
 		"defaultMessage": "Kättesaadavuse monitore pole"
