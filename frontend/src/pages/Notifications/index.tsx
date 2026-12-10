@@ -10,9 +10,9 @@ import {
 	updateNotificationSettings,
 } from "src/api/backend";
 import { Button, HasPermission, LoadingPage } from "src/components";
-import { useNotificationChannels, useNotificationSettings } from "src/hooks";
+import { useNotificationChannels, useNotificationSettings, usePermission } from "src/hooks";
 import { showDeleteConfirmModal, showNotificationChannelModal } from "src/modals";
-import { ADMIN, VIEW } from "src/modules/Permissions";
+import { MANAGE, NOTIFICATIONS, VIEW } from "src/modules/Permissions";
 import { t } from "src/modules/Plus";
 import { showError, showSuccess } from "src/notifications";
 
@@ -68,6 +68,7 @@ function CertExpirySetting() {
 
 function NotificationsPage() {
 	const { data, isLoading, isError, error } = useNotificationChannels();
+	const canManage = usePermission(NOTIFICATIONS, MANAGE);
 	const queryClient = useQueryClient();
 	const [testing, setTesting] = useState<number | null>(null);
 
@@ -108,10 +109,12 @@ function NotificationsPage() {
 		<div className="mt-4">
 			<div className="d-flex align-items-center mb-3">
 				<h2 className="mb-0 me-auto">{t("plus.notify.title")}</h2>
-				<Button size="sm" actionType="primary" onClick={() => showNotificationChannelModal()}>
-					<IconPlus size={16} className="me-1" />
-					{t("plus.notify.add")}
-				</Button>
+				{canManage && (
+					<Button size="sm" actionType="primary" onClick={() => showNotificationChannelModal()}>
+						<IconPlus size={16} className="me-1" />
+						{t("plus.notify.add")}
+					</Button>
+				)}
 			</div>
 			<div className="card">
 				<div className="table-responsive">
@@ -155,36 +158,41 @@ function NotificationsPage() {
 												type="checkbox"
 												checked={c.enabled}
 												onChange={() => toggle(c)}
+												disabled={!canManage}
 												aria-label={t("plus.enabled")}
 											/>
 										</label>
 									</td>
 									<td className="text-nowrap">
-										<button
-											type="button"
-											className="btn btn-sm btn-ghost-secondary"
-											onClick={() => test(c)}
-											disabled={testing === c.id}
-										>
-											<IconSend size={16} className="me-1" />
-											{t("plus.notify.test")}
-										</button>
-										<button
-											type="button"
-											className="btn btn-sm btn-ghost-secondary btn-icon"
-											aria-label={t("action.edit")}
-											onClick={() => showNotificationChannelModal({ channel: c })}
-										>
-											<IconEdit size={16} />
-										</button>
-										<button
-											type="button"
-											className="btn btn-sm btn-ghost-danger btn-icon"
-											aria-label={t("action.delete")}
-											onClick={() => remove(c)}
-										>
-											<IconTrash size={16} />
-										</button>
+										{canManage && (
+											<>
+												<button
+													type="button"
+													className="btn btn-sm btn-ghost-secondary"
+													onClick={() => test(c)}
+													disabled={testing === c.id}
+												>
+													<IconSend size={16} className="me-1" />
+													{t("plus.notify.test")}
+												</button>
+												<button
+													type="button"
+													className="btn btn-sm btn-ghost-secondary btn-icon"
+													aria-label={t("action.edit")}
+													onClick={() => showNotificationChannelModal({ channel: c })}
+												>
+													<IconEdit size={16} />
+												</button>
+												<button
+													type="button"
+													className="btn btn-sm btn-ghost-danger btn-icon"
+													aria-label={t("action.delete")}
+													onClick={() => remove(c)}
+												>
+													<IconTrash size={16} />
+												</button>
+											</>
+										)}
 									</td>
 								</tr>
 							))}
@@ -192,13 +200,13 @@ function NotificationsPage() {
 					</table>
 				</div>
 			</div>
-			<CertExpirySetting />
+			{canManage && <CertExpirySetting />}
 		</div>
 	);
 }
 
 const Notifications = () => (
-	<HasPermission section={ADMIN} permission={VIEW} pageLoading loadingNoLogo>
+	<HasPermission section={NOTIFICATIONS} permission={VIEW} pageLoading loadingNoLogo>
 		<NotificationsPage />
 	</HasPermission>
 );

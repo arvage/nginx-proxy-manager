@@ -16,7 +16,8 @@ import { debug, express as logger } from "../logger.js";
  *   /api/traffic/...        live traffic statistics, exclusion list
  *   /api/geoip/...          GeoIP database settings and IP lookups
  *
- * All endpoints are admin-only (enforced in internal/* via access.can()).
+ * Every endpoint needs the matching section permission (traffic, monitors, notifications or
+ * security; admins have them all), enforced in internal/* via access.can().
  */
 
 const newRouter = () =>
@@ -249,7 +250,7 @@ traffic.put(
 traffic.get(
 	"/overview",
 	h(async (_, res) => {
-		await res.locals.access.can("traffic:view");
+		await res.locals.access.can("monitors:view");
 		return { monitors: await internalMonitor.summary() };
 	}),
 );

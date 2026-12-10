@@ -43,7 +43,8 @@ See the feature tour on the [NPM Plus website](https://arvage.github.io/nginx-pr
 
 ## What's new in NPM Plus
 
-All new pages are for admins only and live under **Monitoring** and **Security** in the top menu.
+The new pages live under **Monitoring** and **Security** in the top menu. Admins see all of them, and can give other
+users view or manage access to each one under **Users → Permissions**.
 
 ### Dashboard overview
 

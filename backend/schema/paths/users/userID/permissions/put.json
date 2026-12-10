@@ -36,6 +36,12 @@
 					"proxy_hosts": "manage",
 					"redirection_hosts": "hidden",
 					"streams": "hidden",
+					"traffic": "view",
+					"monitors": "manage",
+					"notifications": "hidden",
+					"security": "hidden",
+					"logs": "hidden",
+					"audit_log": "hidden",
 					"meta": {
 						"proxy_host_ids": [1]
 					}

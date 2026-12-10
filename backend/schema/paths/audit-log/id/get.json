@@ -5,7 +5,7 @@
 	"security": [
 		{
 			"bearerAuth": [
-				"admin"
+				"audit_log.view"
 			]
 		}
 	],

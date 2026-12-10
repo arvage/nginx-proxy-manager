@@ -4,7 +4,7 @@
 	"tags": ["audit-log"],
 	"security": [
 		{
-			"bearerAuth": ["admin"]
+			"bearerAuth": ["audit_log.view"]
 		}
 	],
 	"responses": {

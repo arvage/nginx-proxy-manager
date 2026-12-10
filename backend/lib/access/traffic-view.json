@@ -2,6 +2,22 @@
 	"anyOf": [
 		{
 			"$ref": "roles#/definitions/admin"
+		},
+		{
+			"type": "object",
+			"required": ["permission_traffic", "roles"],
+			"properties": {
+				"permission_traffic": {
+					"$ref": "perms#/definitions/view"
+				},
+				"roles": {
+					"type": "array",
+					"items": {
+						"type": "string",
+						"enum": ["user"]
+					}
+				}
+			}
 		}
 	]
 }

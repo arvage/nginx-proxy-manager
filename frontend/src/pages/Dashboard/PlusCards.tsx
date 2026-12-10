@@ -2,7 +2,8 @@ import { IconActivity, IconActivityHeartbeat, IconBan, IconHeartbeat } from "@ta
 import type { ElementType } from "react";
 import { useNavigate } from "react-router-dom";
 import { liveTrafficChart, TimeChart } from "src/components";
-import { usePlusOverview, useSecurityStats, useTrafficLive } from "src/hooks";
+import { usePermission, usePlusOverview, useSecurityStats, useTrafficLive } from "src/hooks";
+import { MONITORS, SECURITY, TRAFFIC, VIEW } from "src/modules/Permissions";
 import { formatNumber, t } from "src/modules/Plus";
 
 function Card({
@@ -47,11 +48,14 @@ function Card({
 	);
 }
 
-/** NPM Plus overview on the dashboard (admins only). */
+/** NPM Plus overview on the dashboard (only the sections the user can see). */
 export default function PlusCards() {
-	const { data: overview } = usePlusOverview();
-	const { data: security } = useSecurityStats();
-	const { data: traffic } = useTrafficLive(900);
+	const canMonitors = usePermission(MONITORS, VIEW);
+	const canSecurity = usePermission(SECURITY, VIEW);
+	const canTraffic = usePermission(TRAFFIC, VIEW);
+	const { data: overview } = usePlusOverview(canMonitors);
+	const { data: security } = useSecurityStats(canSecurity);
+	const { data: traffic } = useTrafficLive(900, undefined, false, canTraffic);
 
 	const m = overview?.monitors;
 	const down = m?.down ?? 0;
@@ -60,50 +64,58 @@ export default function PlusCards() {
 		<>
 			<div className="col-12 mb-4">
 				<div className="row row-cards">
-					<Card
-						to="/monitors"
-						icon={down ? IconHeartbeat : IconActivityHeartbeat}
-						color={down ? "red" : m?.total ? "green" : "secondary"}
-						title={
-							m?.total
-								? down
-									? t("plus.dash.monitors-down", { count: down })
-									: t("plus.dash.monitors-up", { up: m.up, total: m.total })
-								: t("plus.dash.monitors-none")
-						}
-						sub={
-							m?.total ? t("plus.dash.monitors-sub", { pending: m.pending, paused: m.paused }) : undefined
-						}
-					/>
-					<Card
-						to="/traffic"
-						icon={IconActivity}
-						color="azure"
-						title={t("plus.dash.rps", { rps: traffic ? traffic.totals.rps : "-" })}
-						sub={
-							traffic
-								? t("plus.dash.requests-15m", { count: formatNumber(traffic.totals.requests) })
-								: undefined
-						}
-					/>
-					<Card
-						to="/traffic"
-						icon={IconActivity}
-						color={traffic && traffic.totals.errorRate > 10 ? "orange" : "teal"}
-						title={t("plus.dash.error-rate", { pct: traffic ? traffic.totals.errorRate : "-" })}
-						sub={
-							traffic
-								? `4xx ${formatNumber(traffic.totals.status4xx)} · 5xx ${formatNumber(traffic.totals.status5xx)}`
-								: undefined
-						}
-					/>
-					<Card
-						to="/security"
-						icon={IconBan}
-						color={security?.active ? "orange" : "secondary"}
-						title={t("plus.dash.bans", { count: security?.active ?? 0 })}
-						sub={security ? t("plus.dash.bans-sub", { auto: security.auto }) : undefined}
-					/>
+					{canMonitors && (
+						<Card
+							to="/monitors"
+							icon={down ? IconHeartbeat : IconActivityHeartbeat}
+							color={down ? "red" : m?.total ? "green" : "secondary"}
+							title={
+								m?.total
+									? down
+										? t("plus.dash.monitors-down", { count: down })
+										: t("plus.dash.monitors-up", { up: m.up, total: m.total })
+									: t("plus.dash.monitors-none")
+							}
+							sub={
+								m?.total ? t("plus.dash.monitors-sub", { pending: m.pending, paused: m.paused }) : undefined
+							}
+						/>
+					)}
+					{canTraffic && (
+						<>
+							<Card
+								to="/traffic"
+								icon={IconActivity}
+								color="azure"
+								title={t("plus.dash.rps", { rps: traffic ? traffic.totals.rps : "-" })}
+								sub={
+									traffic
+										? t("plus.dash.requests-15m", { count: formatNumber(traffic.totals.requests) })
+										: undefined
+								}
+							/>
+							<Card
+								to="/traffic"
+								icon={IconActivity}
+								color={traffic && traffic.totals.errorRate > 10 ? "orange" : "teal"}
+								title={t("plus.dash.error-rate", { pct: traffic ? traffic.totals.errorRate : "-" })}
+								sub={
+									traffic
+										? `4xx ${formatNumber(traffic.totals.status4xx)} · 5xx ${formatNumber(traffic.totals.status5xx)}`
+										: undefined
+								}
+							/>
+						</>
+					)}
+					{canSecurity && (
+						<Card
+							to="/security"
+							icon={IconBan}
+							color={security?.active ? "orange" : "secondary"}
+							title={t("plus.dash.bans", { count: security?.active ?? 0 })}
+							sub={security ? t("plus.dash.bans-sub", { auto: security.auto }) : undefined}
+						/>
+					)}
 				</div>
 			</div>
 			{traffic && traffic.totals.requests > 0 && (

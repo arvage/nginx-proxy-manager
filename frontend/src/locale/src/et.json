@@ -671,6 +671,9 @@
 	"permissions.no-proxy-hosts": {
 		"defaultMessage": "Ühtegi puhverserverit ei leitud"
 	},
+	"permissions.site-wide-help": {
+		"defaultMessage": "Allolevad jaotised näitavad kogu serveri andmeid, sealhulgas teiste kasutajate hoste."
+	},
 	"permissions.view": {
 		"defaultMessage": "Ainult vaatamine"
 	},

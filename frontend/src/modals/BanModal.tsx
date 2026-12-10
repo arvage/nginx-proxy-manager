@@ -5,7 +5,8 @@ import { Alert } from "react-bootstrap";
 import Modal from "react-bootstrap/Modal";
 import { type BanResponse, createSecurityBan, type GeoInfo, lookupGeoip } from "src/api/backend";
 import { Button, GeoLabel } from "src/components";
-import { useProxyHosts, useSecuritySettings } from "src/hooks";
+import { usePermission, useProxyHosts, useSecuritySettings } from "src/hooks";
+import { PROXY_HOSTS, VIEW } from "src/modules/Permissions";
 import { t } from "src/modules/Plus";
 import { showSuccess } from "src/notifications";
 
@@ -38,7 +39,7 @@ const showBanModal = (props: ShowProps = {}) => {
 const BanModal = EasyModal.create(({ ip: initialIp = "", onSaved, visible, remove }: Props) => {
 	const queryClient = useQueryClient();
 	const { data: settings } = useSecuritySettings();
-	const { data: proxyHosts } = useProxyHosts();
+	const { data: proxyHosts } = useProxyHosts(undefined, { enabled: usePermission(PROXY_HOSTS, VIEW) });
 	const [ip, setIp] = useState(initialIp);
 	const [reason, setReason] = useState("");
 	const [duration, setDuration] = useState(1440);

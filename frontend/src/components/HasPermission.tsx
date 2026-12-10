@@ -3,10 +3,11 @@ import Alert from "react-bootstrap/Alert";
 import { Loading, LoadingPage } from "src/components";
 import { useUser } from "src/hooks";
 import { T } from "src/locale";
-import { type ADMIN, hasPermission, type Permission, type Section } from "src/modules/Permissions";
+import { hasPermission, type Permission, type Section } from "src/modules/Permissions";
 
 interface Props {
-	section?: Section | typeof ADMIN;
+	/** With several sections, access to any one of them is enough */
+	section?: Section | Section[];
 	permission: Permission;
 	hideError?: boolean;
 	children?: ReactNode;

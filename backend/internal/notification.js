@@ -119,6 +119,20 @@ const sanitize = (data, existing = null) => {
 	return { name, type, config, events, enabled: !!enabled };
 };
 
+/**
+ * A non-admin who manages channels never sees stored secrets, so don't let them point a channel
+ * at another server while keeping the stored secret: that server would receive it.
+ */
+const assertSecretsNotRedirected = (access, existing, channel) => {
+	if (access.isAdmin()) return;
+	const before = existing.config || {};
+	const moved = ["host", "port", "secure", "server_url"].some((k) => before[k] !== channel.config[k]);
+	const kept = TYPES[existing.type].secret.some((k) => before[k] && before[k] === channel.config[k]);
+	if (moved && kept) {
+		throw new errs.ValidationError("Re-enter the password or token to change this channel's server");
+	}
+};
+
 const throttled = (id) => {
 	const now = Date.now();
 	const list = (state.sent.get(id) || []).filter((t) => t > now - 60000);
@@ -343,9 +357,11 @@ const internalNotification = {
 	// ---- API ----
 
 	getAll: async (access) => {
-		await access.can("notifications:manage");
+		await access.can("notifications:view");
 		const rows = await NotificationChannel.query().orderBy("name");
-		return rows.map(mask);
+		// Destinations (webhook URLs, addresses) can be sensitive, so view-only users don't get them
+		const canManage = access.isAdmin() || access.getPermissions()?.notifications === "manage";
+		return rows.map((r) => (canManage ? mask(r) : { ...r, config: {} }));
 	},
 
 	create: async (access, data) => {
@@ -365,6 +381,7 @@ const internalNotification = {
 		const existing = await NotificationChannel.query().findById(id);
 		if (!existing) throw new errs.ItemNotFoundError(id);
 		const clean = sanitize({ ...data, type: existing.type }, existing);
+		assertSecretsNotRedirected(access, existing, clean);
 		await NotificationChannel.query().patch(clean).where("id", id);
 		await internalAuditLog.add(access, {
 			action: "updated",
@@ -399,6 +416,7 @@ const internalNotification = {
 			const existing = await NotificationChannel.query().findById(id);
 			if (!existing) throw new errs.ItemNotFoundError(id);
 			channel = data ? { ...existing, ...sanitize({ ...data, type: existing.type }, existing) } : existing;
+			assertSecretsNotRedirected(access, existing, channel);
 		} else {
 			channel = sanitize(data || {});
 		}
@@ -418,7 +436,7 @@ const internalNotification = {
 	},
 
 	getSettings: async (access) => {
-		await access.can("notifications:manage");
+		await access.can("notifications:view");
 		return { ...state.settings, events: NOTIFY_EVENTS, types: Object.keys(TYPES) };
 	},
 

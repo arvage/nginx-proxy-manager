@@ -7,7 +7,7 @@
 	"security": [
 		{
 			"bearerAuth": [
-				"admin"
+				"monitors.manage"
 			]
 		}
 	],

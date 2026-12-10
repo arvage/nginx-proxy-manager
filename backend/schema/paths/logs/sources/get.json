@@ -4,7 +4,7 @@
 	"tags": ["logs"],
 	"security": [
 		{
-			"bearerAuth": ["admin"]
+			"bearerAuth": ["logs.view"]
 		}
 	],
 	"responses": {

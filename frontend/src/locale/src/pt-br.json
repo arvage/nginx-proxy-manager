@@ -671,6 +671,9 @@
 	"permissions.no-proxy-hosts": {
 		"defaultMessage": "Nenhum proxy host encontrado"
 	},
+	"permissions.site-wide-help": {
+		"defaultMessage": "As seções abaixo mostram dados de todo o servidor, incluindo hosts de outros usuários."
+	},
 	"permissions.view": {
 		"defaultMessage": "Somente Visualização"
 	},

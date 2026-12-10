@@ -336,7 +336,7 @@ const internalMonitor = {
 	// ---- API ----
 
 	getAll: async (access) => {
-		await access.can("monitors:manage");
+		await access.can("monitors:view");
 		const rows = await Monitor.query().orderBy("name");
 		const hosts = await proxyHostModel.query().select("id", "domain_names").where("is_deleted", 0);
 		const byId = new Map(hosts.map((h) => [h.id, h.domain_names]));
@@ -345,7 +345,7 @@ const internalMonitor = {
 	},
 
 	get: async (access, id) => {
-		await access.can("monitors:manage");
+		await access.can("monitors:view");
 		const row = await Monitor.query().findById(id);
 		if (!row) throw new errs.ItemNotFoundError(id);
 		const [decorated] = await internalMonitor.decorate([row]);
@@ -357,7 +357,7 @@ const internalMonitor = {
 	 * totals, up to HISTORY_POINTS time buckets, and the most recent failed checks.
 	 */
 	getChecks: async (access, id, hours = 24) => {
-		await access.can("monitors:manage");
+		await access.can("monitors:view");
 		const row = await Monitor.query().findById(id);
 		if (!row) throw new errs.ItemNotFoundError(id);
 

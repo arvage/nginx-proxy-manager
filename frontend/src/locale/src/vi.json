@@ -671,6 +671,9 @@
 	"permissions.no-proxy-hosts": {
 		"defaultMessage": "Không tìm thấy máy chủ proxy nào"
 	},
+	"permissions.site-wide-help": {
+		"defaultMessage": "Các mục bên dưới hiển thị dữ liệu của toàn bộ máy chủ, bao gồm cả máy chủ do người dùng khác tạo."
+	},
 	"permissions.view": {
 		"defaultMessage": "Chỉ xem"
 	},

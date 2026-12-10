@@ -109,6 +109,42 @@
 					"description": "Certificates access level",
 					"example": "view",
 					"pattern": "^(manage|view|hidden)$"
+				},
+				"traffic": {
+					"type": "string",
+					"description": "Live Traffic access level",
+					"example": "hidden",
+					"pattern": "^(manage|view|hidden)$"
+				},
+				"monitors": {
+					"type": "string",
+					"description": "Uptime Monitors access level",
+					"example": "hidden",
+					"pattern": "^(manage|view|hidden)$"
+				},
+				"notifications": {
+					"type": "string",
+					"description": "Notifications access level",
+					"example": "hidden",
+					"pattern": "^(manage|view|hidden)$"
+				},
+				"security": {
+					"type": "string",
+					"description": "Security access level",
+					"example": "hidden",
+					"pattern": "^(manage|view|hidden)$"
+				},
+				"logs": {
+					"type": "string",
+					"description": "Logs access level",
+					"example": "hidden",
+					"pattern": "^(view|hidden)$"
+				},
+				"audit_log": {
+					"type": "string",
+					"description": "Audit Log access level",
+					"example": "hidden",
+					"pattern": "^(view|hidden)$"
 				}
 			}
 		}
