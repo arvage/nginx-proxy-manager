@@ -2,8 +2,8 @@
 
 Screenshots and a feature tour are in the [README](README.md#whats-new-in-npm-plus).
 
-NPM Plus adds security, monitoring and alerting to the standard Nginx Proxy Manager features. The new pages are
-visible to admins only.
+NPM Plus adds security, monitoring and alerting to the standard Nginx Proxy Manager features. Admins see
+every new page; other users see the ones an admin grants them (see [User permissions](#user-permissions)).
 
 | Page | What it does |
 | --- | --- |
@@ -16,6 +16,23 @@ visible to admins only.
 | **Access Lists → Rules** | A comment on every allow/deny line (stored in `access_list_client.comment`, shown in the UI only, never written to nginx config). |
 | **Hosts → Delete** | The delete dialog for proxy, redirection and 404 hosts and streams offers to delete the host's SSL certificate too (`src/modules/HostCertificate.tsx`). The backend keeps a certificate that another host still uses. |
 | **Dashboard** | Shows monitor health, req/s, error rate, active bans and a 15-minute traffic chart. |
+
+## User permissions
+
+**Users → Permissions** sets access to each section per user. Everything below is hidden until an admin grants it.
+
+| Section | Levels | Notes |
+| --- | --- | --- |
+| Live Traffic | hidden, view, manage | Manage edits the exclusions. Banning from this page needs Security: manage. |
+| Uptime Monitors | hidden, view, manage | |
+| Notifications | hidden, view, manage | View-only users don't get channel destinations. Changing a channel's server means re-entering its secret, unless you are an admin. |
+| Security | hidden, view, manage | Includes GeoIP and country blocking. |
+| Logs | hidden, view | Host logs follow the user's host permissions and visibility. |
+| Audit Log | hidden, view | DNS credentials and private keys are removed for non-admins. |
+
+Apart from host logs, these sections cover the whole server whatever the user's item visibility. Users and Settings
+stay admin-only. The levels are columns on `user_permission` (`20261210120000_user_permission_plus.js`) and are checked
+by `backend/lib/access/*.json`.
 
 ## How it works
 
@@ -111,7 +128,9 @@ other listed path your own apps use (for example `/adminer`, `/manager/html` or 
 
 ## API
 
-All endpoints need an admin token (`Authorization: Bearer …`).
+All endpoints need a token (`Authorization: Bearer …`) for an admin, or for a user with the section's permission:
+view for `GET`, manage for the rest. `/api/geoip` uses the Security permission (lookups also work with Live Traffic)
+and `/api/traffic/overview` uses Uptime Monitors.
 
 | Method | Path | |
 | --- | --- | --- |

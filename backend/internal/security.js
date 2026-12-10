@@ -457,7 +457,7 @@ const internalSecurity = {
 	// ---- API ----
 
 	list: async (access, { query = null } = {}) => {
-		await access.can("security:manage");
+		await access.can("security:view");
 		const q = SecurityBan.query().orderBy("created_on", "DESC").orderBy("id", "DESC").limit(2000);
 		if (query) {
 			q.where((b) => {
@@ -564,7 +564,7 @@ const internalSecurity = {
 	},
 
 	getSettings: async (access) => {
-		await access.can("security:manage");
+		await access.can("security:view");
 		return {
 			...state.settings,
 			defaults: { suspicious_patterns: DEFAULT_SUSPICIOUS },
@@ -601,7 +601,7 @@ const internalSecurity = {
 	},
 
 	stats: async (access) => {
-		await access.can("security:manage");
+		await access.can("security:view");
 		const rows = await SecurityBan.query().select("source");
 		return {
 			active: state.active.length,

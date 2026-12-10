@@ -16,6 +16,12 @@ export interface UserPermissions {
 	streams: string;
 	accessLists: string;
 	certificates: string;
+	traffic: string;
+	monitors: string;
+	notifications: string;
+	security: string;
+	logs: string;
+	auditLog: string;
 	meta?: {
 		proxyHostIds?: number[];
 		proxy_host_ids?: number[];

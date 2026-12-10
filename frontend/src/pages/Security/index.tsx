@@ -4,9 +4,16 @@ import { useEffect, useState } from "react";
 import Alert from "react-bootstrap/Alert";
 import { type BanResponse, deleteSecurityBan, type SecuritySettings, updateSecuritySettings } from "src/api/backend";
 import { Button, GeoLabel, HasPermission, LoadingPage } from "src/components";
-import { useGeoipSettings, useProxyHosts, useSecurityBans, useSecuritySettings, useSecurityStats } from "src/hooks";
+import {
+	useGeoipSettings,
+	usePermission,
+	useProxyHosts,
+	useSecurityBans,
+	useSecuritySettings,
+	useSecurityStats,
+} from "src/hooks";
 import { showBanModal, showDeleteConfirmModal } from "src/modals";
-import { ADMIN, VIEW } from "src/modules/Permissions";
+import { MANAGE, PROXY_HOSTS, SECURITY, VIEW } from "src/modules/Permissions";
 import { relativeTime, t, toDate } from "src/modules/Plus";
 import { showError, showSuccess } from "src/notifications";
 import GeoipTab, { GeoipAttribution } from "./GeoipTab";
@@ -23,7 +30,8 @@ function BansTab() {
 	const { data, isLoading, isError, error } = useSecurityBans(debounced || undefined);
 	const { data: stats } = useSecurityStats();
 	const { data: geoip } = useGeoipSettings();
-	const { data: proxyHosts } = useProxyHosts();
+	const canManage = usePermission(SECURITY, MANAGE);
+	const { data: proxyHosts } = useProxyHosts(undefined, { enabled: usePermission(PROXY_HOSTS, VIEW) });
 	// With GeoIP on, always show the column so a missing location is visible as "Unknown"
 	const showGeo = !!geoip?.enabled || !!data?.some((b) => b.geo);
 	const hostName = (id: number) => proxyHosts?.find((h) => h.id === id)?.domainNames.join(", ") || `#${id}`;
@@ -95,10 +103,12 @@ function BansTab() {
 							</div>
 						</div>
 						<div className="col-auto">
-							<Button size="sm" className="btn-red" onClick={() => showBanModal()}>
-								<IconBan size={16} className="me-1" />
-								{t("plus.security.ban-ip")}
-							</Button>
+							{canManage && (
+								<Button size="sm" className="btn-red" onClick={() => showBanModal()}>
+									<IconBan size={16} className="me-1" />
+									{t("plus.security.ban-ip")}
+								</Button>
+							)}
 						</div>
 					</div>
 				</div>
@@ -200,14 +210,16 @@ function BansTab() {
 											)}
 										</td>
 										<td>
-											<button
-												type="button"
-												className="btn btn-sm btn-ghost-secondary"
-												onClick={() => unban(b.id, b.ip)}
-											>
-												<IconTrash size={16} className="me-1" />
-												{t("plus.security.unban")}
-											</button>
+											{canManage && (
+												<button
+													type="button"
+													className="btn btn-sm btn-ghost-secondary"
+													onClick={() => unban(b.id, b.ip)}
+												>
+													<IconTrash size={16} className="me-1" />
+													{t("plus.security.unban")}
+												</button>
+											)}
 										</td>
 									</tr>
 								))}
@@ -227,6 +239,7 @@ function BansTab() {
 
 function SettingsTab() {
 	const { data, isLoading } = useSecuritySettings();
+	const canManage = usePermission(SECURITY, MANAGE);
 	const queryClient = useQueryClient();
 	const [form, setForm] = useState<SecuritySettings | null>(null);
 	const [whitelist, setWhitelist] = useState("");
@@ -287,183 +300,188 @@ function SettingsTab() {
 
 	return (
 		<form onSubmit={save}>
-			<div className="row row-cards">
-				<div className="col-lg-6">
-					<div className="card h-100">
-						<div className="card-header">
-							<h3 className="card-title">{t("plus.security.auto-ban")}</h3>
-						</div>
-						<div className="card-body">
-							{sw(
-								"autoBanEnabled",
-								t("plus.security.auto-ban.enabled"),
-								t("plus.security.auto-ban.enabled-help"),
-							)}
-							<div className="row g-3">
-								<div className="col-6">
-									<label className="form-label" htmlFor="s-window">
-										{t("plus.security.window")}
-									</label>
-									<div className="input-group">
-										<input
-											id="s-window"
-											type="number"
-											min={10}
-											className="form-control"
-											value={form.windowSeconds}
-											onChange={num("windowSeconds")}
-										/>
-										<span className="input-group-text">{t("plus.unit.seconds")}</span>
+			{/* View-only users see the settings but can't edit them */}
+			<fieldset disabled={!canManage}>
+				<div className="row row-cards">
+					<div className="col-lg-6">
+						<div className="card h-100">
+							<div className="card-header">
+								<h3 className="card-title">{t("plus.security.auto-ban")}</h3>
+							</div>
+							<div className="card-body">
+								{sw(
+									"autoBanEnabled",
+									t("plus.security.auto-ban.enabled"),
+									t("plus.security.auto-ban.enabled-help"),
+								)}
+								<div className="row g-3">
+									<div className="col-6">
+										<label className="form-label" htmlFor="s-window">
+											{t("plus.security.window")}
+										</label>
+										<div className="input-group">
+											<input
+												id="s-window"
+												type="number"
+												min={10}
+												className="form-control"
+												value={form.windowSeconds}
+												onChange={num("windowSeconds")}
+											/>
+											<span className="input-group-text">{t("plus.unit.seconds")}</span>
+										</div>
+									</div>
+									<div className="col-6">
+										<label className="form-label" htmlFor="s-ban">
+											{t("plus.security.ban-length")}
+										</label>
+										<div className="input-group">
+											<input
+												id="s-ban"
+												type="number"
+												min={1}
+												className="form-control"
+												value={form.banMinutes}
+												onChange={num("banMinutes")}
+											/>
+											<span className="input-group-text">{t("plus.unit.minutes")}</span>
+										</div>
+									</div>
+									<div className="col-12">
+										<label className="form-label" htmlFor="s-response">
+											{t("plus.security.response")}
+										</label>
+										<select
+											id="s-response"
+											className="form-select"
+											value={form.banResponse}
+											onChange={(e) => set("banResponse", Number.parseInt(e.target.value, 10) as BanResponse)}
+										>
+											<option value={403}>{t("plus.security.response.403")}</option>
+											<option value={444}>{t("plus.security.response.444")}</option>
+										</select>
+										<div className="form-hint">{t(`plus.security.response.${form.banResponse}-help`)}</div>
 									</div>
 								</div>
-								<div className="col-6">
-									<label className="form-label" htmlFor="s-ban">
-										{t("plus.security.ban-length")}
-									</label>
-									<div className="input-group">
+								<hr />
+								<div className="row g-3">
+									<div className="col-6">
+										<label className="form-label" htmlFor="s-err">
+											{t("plus.security.error-threshold")}
+										</label>
 										<input
-											id="s-ban"
+											id="s-err"
 											type="number"
 											min={1}
 											className="form-control"
-											value={form.banMinutes}
-											onChange={num("banMinutes")}
+											value={form.errorThreshold}
+											onChange={num("errorThreshold")}
+										/>
+									</div>
+									<div className="col-6">
+										<label className="form-label" htmlFor="s-codes">
+											{t("plus.security.error-statuses")}
+										</label>
+										<input
+											id="s-codes"
+											className="form-control"
+											value={statuses}
+											onChange={(e) => setStatuses(e.target.value)}
+										/>
+									</div>
+								</div>
+								<div className="form-hint mb-3">{t("plus.security.error-help")}</div>
+								{sw("suspiciousEnabled", t("plus.security.suspicious.enabled"))}
+								<div className="mb-3">
+									<label className="form-label" htmlFor="s-sus">
+										{t("plus.security.suspicious-threshold")}
+									</label>
+									<input
+										id="s-sus"
+										type="number"
+										min={1}
+										className="form-control"
+										value={form.suspiciousThreshold}
+										onChange={num("suspiciousThreshold")}
+									/>
+								</div>
+								<hr />
+								{sw("escalate", t("plus.security.escalate"), t("plus.security.escalate-help"))}
+								<div className="mb-3">
+									<label className="form-label" htmlFor="s-max">
+										{t("plus.security.max-ban")}
+									</label>
+									<div className="input-group">
+										<input
+											id="s-max"
+											type="number"
+											min={1}
+											className="form-control"
+											value={form.maxBanMinutes}
+											onChange={num("maxBanMinutes")}
+											disabled={!form.escalate}
 										/>
 										<span className="input-group-text">{t("plus.unit.minutes")}</span>
 									</div>
 								</div>
-								<div className="col-12">
-									<label className="form-label" htmlFor="s-response">
-										{t("plus.security.response")}
-									</label>
-									<select
-										id="s-response"
-										className="form-select"
-										value={form.banResponse}
-										onChange={(e) => set("banResponse", Number.parseInt(e.target.value, 10) as BanResponse)}
-									>
-										<option value={403}>{t("plus.security.response.403")}</option>
-										<option value={444}>{t("plus.security.response.444")}</option>
-									</select>
-									<div className="form-hint">{t(`plus.security.response.${form.banResponse}-help`)}</div>
-								</div>
+								{sw(
+									"ignorePrivate",
+									t("plus.security.ignore-private"),
+									t("plus.security.ignore-private-help"),
+								)}
 							</div>
-							<hr />
-							<div className="row g-3">
-								<div className="col-6">
-									<label className="form-label" htmlFor="s-err">
-										{t("plus.security.error-threshold")}
-									</label>
-									<input
-										id="s-err"
-										type="number"
-										min={1}
-										className="form-control"
-										value={form.errorThreshold}
-										onChange={num("errorThreshold")}
-									/>
-								</div>
-								<div className="col-6">
-									<label className="form-label" htmlFor="s-codes">
-										{t("plus.security.error-statuses")}
-									</label>
-									<input
-										id="s-codes"
-										className="form-control"
-										value={statuses}
-										onChange={(e) => setStatuses(e.target.value)}
-									/>
-								</div>
+						</div>
+					</div>
+					<div className="col-lg-6">
+						<div className="card mb-3">
+							<div className="card-header">
+								<h3 className="card-title">{t("plus.security.whitelist")}</h3>
 							</div>
-							<div className="form-hint mb-3">{t("plus.security.error-help")}</div>
-							{sw("suspiciousEnabled", t("plus.security.suspicious.enabled"))}
-							<div className="mb-3">
-								<label className="form-label" htmlFor="s-sus">
-									{t("plus.security.suspicious-threshold")}
-								</label>
-								<input
-									id="s-sus"
-									type="number"
-									min={1}
-									className="form-control"
-									value={form.suspiciousThreshold}
-									onChange={num("suspiciousThreshold")}
+							<div className="card-body">
+								<textarea
+									className="form-control font-monospace"
+									rows={5}
+									value={whitelist}
+									onChange={(e) => setWhitelist(e.target.value)}
+									aria-label={t("plus.security.whitelist")}
 								/>
+								<div className="form-hint">{t("plus.security.whitelist-help")}</div>
 							</div>
-							<hr />
-							{sw("escalate", t("plus.security.escalate"), t("plus.security.escalate-help"))}
-							<div className="mb-3">
-								<label className="form-label" htmlFor="s-max">
-									{t("plus.security.max-ban")}
-								</label>
-								<div className="input-group">
-									<input
-										id="s-max"
-										type="number"
-										min={1}
-										className="form-control"
-										value={form.maxBanMinutes}
-										onChange={num("maxBanMinutes")}
-										disabled={!form.escalate}
-									/>
-									<span className="input-group-text">{t("plus.unit.minutes")}</span>
+						</div>
+						<div className="card">
+							<div className="card-header">
+								<h3 className="card-title">{t("plus.security.patterns")}</h3>
+								<div className="card-actions">
+									<button
+										type="button"
+										className="btn btn-sm btn-ghost-secondary"
+										onClick={() => setPatterns((form.defaults?.suspiciousPatterns || []).join("\n"))}
+									>
+										{t("plus.reset-defaults")}
+									</button>
 								</div>
 							</div>
-							{sw(
-								"ignorePrivate",
-								t("plus.security.ignore-private"),
-								t("plus.security.ignore-private-help"),
-							)}
-						</div>
-					</div>
-				</div>
-				<div className="col-lg-6">
-					<div className="card mb-3">
-						<div className="card-header">
-							<h3 className="card-title">{t("plus.security.whitelist")}</h3>
-						</div>
-						<div className="card-body">
-							<textarea
-								className="form-control font-monospace"
-								rows={5}
-								value={whitelist}
-								onChange={(e) => setWhitelist(e.target.value)}
-								aria-label={t("plus.security.whitelist")}
-							/>
-							<div className="form-hint">{t("plus.security.whitelist-help")}</div>
-						</div>
-					</div>
-					<div className="card">
-						<div className="card-header">
-							<h3 className="card-title">{t("plus.security.patterns")}</h3>
-							<div className="card-actions">
-								<button
-									type="button"
-									className="btn btn-sm btn-ghost-secondary"
-									onClick={() => setPatterns((form.defaults?.suspiciousPatterns || []).join("\n"))}
-								>
-									{t("plus.reset-defaults")}
-								</button>
+							<div className="card-body">
+								<textarea
+									className="form-control font-monospace"
+									rows={10}
+									value={patterns}
+									onChange={(e) => setPatterns(e.target.value)}
+									aria-label={t("plus.security.patterns")}
+								/>
+								<div className="form-hint">{t("plus.security.patterns-help")}</div>
 							</div>
 						</div>
-						<div className="card-body">
-							<textarea
-								className="form-control font-monospace"
-								rows={10}
-								value={patterns}
-								onChange={(e) => setPatterns(e.target.value)}
-								aria-label={t("plus.security.patterns")}
-							/>
-							<div className="form-hint">{t("plus.security.patterns-help")}</div>
-						</div>
 					</div>
 				</div>
-			</div>
-			<div className="d-flex justify-content-end mt-3">
-				<Button type="submit" actionType="primary" isLoading={saving} disabled={saving}>
-					{t("save")}
-				</Button>
-			</div>
+				<div className="d-flex justify-content-end mt-3">
+					{canManage && (
+						<Button type="submit" actionType="primary" isLoading={saving} disabled={saving}>
+							{t("save")}
+						</Button>
+					)}
+				</div>
+			</fieldset>
 		</form>
 	);
 }
@@ -497,7 +515,7 @@ function SecurityPage() {
 }
 
 const Security = () => (
-	<HasPermission section={ADMIN} permission={VIEW} pageLoading loadingNoLogo>
+	<HasPermission section={SECURITY} permission={VIEW} pageLoading loadingNoLogo>
 		<SecurityPage />
 	</HasPermission>
 );

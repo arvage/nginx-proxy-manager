@@ -503,6 +503,9 @@
 	"permissions.manage": {
 		"defaultMessage": "Gerir"
 	},
+	"permissions.site-wide-help": {
+		"defaultMessage": "As secções abaixo mostram dados de todo o servidor, incluindo hosts de outros utilizadores."
+	},
 	"permissions.view": {
 		"defaultMessage": "Apenas Visualização"
 	},

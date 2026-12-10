@@ -15,9 +15,9 @@ import { useState } from "react";
 import Alert from "react-bootstrap/Alert";
 import { checkMonitorNow, deleteMonitor, type Monitor, syncMonitorProxyHosts, updateMonitor } from "src/api/backend";
 import { Button, Heartbeats, HasPermission, LoadingPage, MonitorStatusBadge } from "src/components";
-import { useMonitors } from "src/hooks";
+import { useMonitors, usePermission } from "src/hooks";
 import { showDeleteConfirmModal, showMonitorHistoryModal, showMonitorModal } from "src/modals";
-import { ADMIN, VIEW } from "src/modules/Permissions";
+import { MANAGE, MONITORS, VIEW } from "src/modules/Permissions";
 import { relativeTime, t, uptimeColor } from "src/modules/Plus";
 import { showError, showSuccess } from "src/notifications";
 
@@ -31,6 +31,7 @@ const describeTarget = (m: Monitor) => {
 
 function MonitorsPage() {
 	const { data, isLoading, isError, error } = useMonitors();
+	const canManage = usePermission(MONITORS, MANAGE);
 	const queryClient = useQueryClient();
 	const [busy, setBusy] = useState<number | "sync" | null>(null);
 
@@ -93,14 +94,18 @@ function MonitorsPage() {
 		<div className="mt-4">
 			<div className="d-flex flex-wrap align-items-center gap-2 mb-3">
 				<h2 className="mb-0 me-auto">{t("plus.monitor.title")}</h2>
-				<Button size="sm" onClick={sync} isLoading={busy === "sync"}>
-					<IconWand size={16} className="me-1" />
-					{t("plus.monitor.sync")}
-				</Button>
-				<Button size="sm" actionType="primary" onClick={() => showMonitorModal()}>
-					<IconPlus size={16} className="me-1" />
-					{t("plus.monitor.add")}
-				</Button>
+				{canManage && (
+					<>
+						<Button size="sm" onClick={sync} isLoading={busy === "sync"}>
+							<IconWand size={16} className="me-1" />
+							{t("plus.monitor.sync")}
+						</Button>
+						<Button size="sm" actionType="primary" onClick={() => showMonitorModal()}>
+							<IconPlus size={16} className="me-1" />
+							{t("plus.monitor.add")}
+						</Button>
+					</>
+				)}
 			</div>
 
 			<div className="row row-cards mb-3">
@@ -140,15 +145,17 @@ function MonitorsPage() {
 									<td colSpan={7} className="text-center py-5">
 										<IconActivityHeartbeat size={36} className="text-secondary mb-2" />
 										<div className="text-secondary mb-3">{t("plus.monitor.empty")}</div>
-										<Button
-											size="sm"
-											actionType="primary"
-											onClick={sync}
-											isLoading={busy === "sync"}
-										>
-											<IconWand size={16} className="me-1" />
-											{t("plus.monitor.sync")}
-										</Button>
+										{canManage && (
+											<Button
+												size="sm"
+												actionType="primary"
+												onClick={sync}
+												isLoading={busy === "sync"}
+											>
+												<IconWand size={16} className="me-1" />
+												{t("plus.monitor.sync")}
+											</Button>
+										)}
 									</td>
 								</tr>
 							)}
@@ -214,64 +221,66 @@ function MonitorsPage() {
 										)}
 									</td>
 									<td>
-										<div className="dropdown">
-											<button
-												type="button"
-												className="btn btn-sm btn-ghost-secondary btn-icon"
-												data-bs-toggle="dropdown"
-												aria-label={t("plus.actions")}
-											>
-												<IconDotsVertical size={16} />
-											</button>
-											<div className="dropdown-menu dropdown-menu-end">
+										{canManage && (
+											<div className="dropdown">
 												<button
 													type="button"
-													className="dropdown-item"
-													onClick={() => checkNow(m)}
-													disabled={busy === m.id}
+													className="btn btn-sm btn-ghost-secondary btn-icon"
+													data-bs-toggle="dropdown"
+													aria-label={t("plus.actions")}
 												>
-													<IconRefresh size={16} className="me-2" />
-													{t("plus.monitor.check-now")}
+													<IconDotsVertical size={16} />
 												</button>
-												<button
-													type="button"
-													className="dropdown-item"
-													onClick={() => showMonitorHistoryModal({ monitor: m })}
-												>
-													<IconChartLine size={16} className="me-2" />
-													{t("plus.monitor.history")}
-												</button>
-												<button
-													type="button"
-													className="dropdown-item"
-													onClick={() => showMonitorModal({ monitor: m })}
-												>
-													<IconEdit size={16} className="me-2" />
-													{t("action.edit")}
-												</button>
-												<button
-													type="button"
-													className="dropdown-item"
-													onClick={() => toggle(m)}
-												>
-													{m.enabled ? (
-														<IconPlayerPause size={16} className="me-2" />
-													) : (
-														<IconPlayerPlay size={16} className="me-2" />
-													)}
-													{m.enabled ? t("plus.pause") : t("plus.resume")}
-												</button>
-												<div className="dropdown-divider" />
-												<button
-													type="button"
-													className="dropdown-item text-danger"
-													onClick={() => remove(m)}
-												>
-													<IconTrash size={16} className="me-2" />
-													{t("action.delete")}
-												</button>
+												<div className="dropdown-menu dropdown-menu-end">
+													<button
+														type="button"
+														className="dropdown-item"
+														onClick={() => checkNow(m)}
+														disabled={busy === m.id}
+													>
+														<IconRefresh size={16} className="me-2" />
+														{t("plus.monitor.check-now")}
+													</button>
+													<button
+														type="button"
+														className="dropdown-item"
+														onClick={() => showMonitorHistoryModal({ monitor: m })}
+													>
+														<IconChartLine size={16} className="me-2" />
+														{t("plus.monitor.history")}
+													</button>
+													<button
+														type="button"
+														className="dropdown-item"
+														onClick={() => showMonitorModal({ monitor: m })}
+													>
+														<IconEdit size={16} className="me-2" />
+														{t("action.edit")}
+													</button>
+													<button
+														type="button"
+														className="dropdown-item"
+														onClick={() => toggle(m)}
+													>
+														{m.enabled ? (
+															<IconPlayerPause size={16} className="me-2" />
+														) : (
+															<IconPlayerPlay size={16} className="me-2" />
+														)}
+														{m.enabled ? t("plus.pause") : t("plus.resume")}
+													</button>
+													<div className="dropdown-divider" />
+													<button
+														type="button"
+														className="dropdown-item text-danger"
+														onClick={() => remove(m)}
+													>
+														<IconTrash size={16} className="me-2" />
+														{t("action.delete")}
+													</button>
+												</div>
 											</div>
-										</div>
+										)}
 									</td>
 								</tr>
 							))}
@@ -284,7 +293,7 @@ function MonitorsPage() {
 }
 
 const Monitors = () => (
-	<HasPermission section={ADMIN} permission={VIEW} pageLoading loadingNoLogo>
+	<HasPermission section={MONITORS} permission={VIEW} pageLoading loadingNoLogo>
 		<MonitorsPage />
 	</HasPermission>
 );

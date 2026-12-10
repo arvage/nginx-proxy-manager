@@ -12,6 +12,16 @@ import { useProxyHosts, useUser } from "src/hooks";
 import { T } from "src/locale";
 import styles from "./PermissionsModal.module.css";
 
+// Sections whose pages cover the whole server, not just the user's own items
+const SITE_WIDE_SECTIONS = [
+	{ name: "traffic", label: "plus.menu.traffic" },
+	{ name: "monitors", label: "plus.menu.monitors" },
+	{ name: "notifications", label: "plus.menu.notifications" },
+	{ name: "security", label: "plus.menu.security" },
+	{ name: "logs", label: "logs", viewOnly: true },
+	{ name: "auditLog", label: "auditlogs", viewOnly: true },
+];
+
 const showPermissionsModal = (id: number) => {
 	EasyModal.show(PermissionsModal, { id });
 };
@@ -73,7 +83,7 @@ const PermissionsModal = EasyModal.create(({ id, visible, remove }: Props) => {
 		form.setFieldValue(field.name, perm);
 	};
 
-	const getPermissionButtons = (field: any, form: any) => {
+	const getPermissionButtons = (field: any, form: any, viewOnly = false) => {
 		const isManage = field.value === "manage";
 		const isView = field.value === "view";
 		const isHidden = field.value === "hidden";
@@ -93,19 +103,23 @@ const PermissionsModal = EasyModal.create(({ id, visible, remove }: Props) => {
 		return (
 			<div>
 				<div className="btn-group w-100" role="group">
-					<input
-						type="radio"
-						className="btn-check"
-						name="btn-radio-basic"
-						id={`${field.name}-manage`}
-						autoComplete="off"
-						value="manage"
-						checked={field.value === "manage"}
-						onChange={() => handleChange(form, field, "manage")}
-					/>
-					<label htmlFor={`${field.name}-manage`} className={getClasses(isManage)}>
-						<T id="permissions.manage" />
-					</label>
+					{!viewOnly && (
+						<>
+							<input
+								type="radio"
+								className="btn-check"
+								name="btn-radio-basic"
+								id={`${field.name}-manage`}
+								autoComplete="off"
+								value="manage"
+								checked={field.value === "manage"}
+								onChange={() => handleChange(form, field, "manage")}
+							/>
+							<label htmlFor={`${field.name}-manage`} className={getClasses(isManage)}>
+								<T id="permissions.manage" />
+							</label>
+						</>
+					)}
 					<input
 						type="radio"
 						className="btn-check"
@@ -166,6 +180,12 @@ const PermissionsModal = EasyModal.create(({ id, visible, remove }: Props) => {
 							proxyHosts: data.permissions?.proxyHosts || "hidden",
 							redirectionHosts: data.permissions?.redirectionHosts || "hidden",
 							streams: data.permissions?.streams || "hidden",
+							traffic: data.permissions?.traffic || "hidden",
+							monitors: data.permissions?.monitors || "hidden",
+							notifications: data.permissions?.notifications || "hidden",
+							security: data.permissions?.security || "hidden",
+							logs: data.permissions?.logs || "hidden",
+							auditLog: data.permissions?.auditLog || "hidden",
 							meta: {
 								proxy_host_ids:
 									data.permissions?.meta?.proxyHostIds ||
@@ -345,6 +365,22 @@ const PermissionsModal = EasyModal.create(({ id, visible, remove }: Props) => {
 												{({ field, form }: any) => getPermissionButtons(field, form)}
 											</Field>
 										</div>
+										<hr />
+										<div className="text-secondary small mb-3">
+											<T id="permissions.site-wide-help" />
+										</div>
+										{SITE_WIDE_SECTIONS.map(({ name, label, viewOnly }) => (
+											<div className="mb-3" key={name}>
+												<div className="form-label">
+													<T id={label} />
+												</div>
+												<Field name={name}>
+													{({ field, form }: any) =>
+														getPermissionButtons(field, form, viewOnly)
+													}
+												</Field>
+											</div>
+										))}
 									</>
 								)}
 							</Modal.Body>

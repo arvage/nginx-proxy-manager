@@ -7,7 +7,7 @@
 	"security": [
 		{
 			"bearerAuth": [
-				"admin"
+				"traffic.manage"
 			]
 		}
 	],

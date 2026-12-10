@@ -12,9 +12,10 @@ import {
 	updateSecuritySettings,
 } from "src/api/backend";
 import { Button, CountryFlag, LoadingPage } from "src/components";
-import { useGeoipSettings, useSecuritySettings } from "src/hooks";
+import { useGeoipSettings, usePermission, useSecuritySettings } from "src/hooks";
 import { intl } from "src/locale";
 import { COUNTRY_CODES, countryName } from "src/modules/Countries";
+import { MANAGE, SECURITY } from "src/modules/Permissions";
 import { formatBytes, relativeTime, t, toDate } from "src/modules/Plus";
 import { showError, showSuccess } from "src/notifications";
 
@@ -208,6 +209,7 @@ function CountryBlockingCard() {
 
 export default function GeoipTab() {
 	const { data, isLoading, isError, error } = useGeoipSettings();
+	const canManage = usePermission(SECURITY, MANAGE);
 	const queryClient = useQueryClient();
 	const [form, setForm] = useState<Form | null>(null);
 	const [saving, setSaving] = useState(false);
@@ -260,7 +262,8 @@ export default function GeoipTab() {
 	};
 
 	return (
-		<>
+		// View-only users see the settings but can't edit them
+		<fieldset disabled={!canManage}>
 		<form onSubmit={save}>
 			<div className="row row-cards">
 				<div className="col-lg-6">
@@ -396,6 +399,6 @@ export default function GeoipTab() {
 			</div>
 		</form>
 		<CountryBlockingCard />
-		</>
+		</fieldset>
 	);
 }

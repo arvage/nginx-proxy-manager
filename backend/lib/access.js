@@ -261,6 +261,12 @@ export default function (tokenString) {
 						permission_streams: permissions.streams,
 						permission_access_lists: permissions.access_lists,
 						permission_certificates: permissions.certificates,
+						permission_traffic: permissions.traffic,
+						permission_monitors: permissions.monitors,
+						permission_notifications: permissions.notifications,
+						permission_security: permissions.security,
+						permission_logs: permissions.logs,
+						permission_audit_log: permissions.audit_log,
 						permission_meta: permissions.meta,
 					},
 				};

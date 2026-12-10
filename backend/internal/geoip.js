@@ -349,7 +349,7 @@ const internalGeoip = {
 	// ---- API ----
 
 	getSettings: async (access) => {
-		await access.can("security:manage");
+		await access.can("security:view");
 		const s = state.settings;
 		return {
 			...s,
@@ -403,7 +403,7 @@ const internalGeoip = {
 	},
 
 	lookupForUser: async (access, ip) => {
-		await access.can("traffic:view");
+		await access.can("geoip:lookup");
 		const norm = normalizeIpOrCidr(String(ip || ""));
 		if (!norm) throw new errs.ValidationError("Not a valid IP address");
 		const geo = internalGeoip.lookup(norm);

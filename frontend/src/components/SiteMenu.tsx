@@ -17,13 +17,19 @@ import { T } from "src/locale";
 import {
 	ACCESS_LISTS,
 	ADMIN,
+	AUDIT_LOG,
 	CERTIFICATES,
 	DEAD_HOSTS,
+	LOGS,
 	type MANAGE,
+	MONITORS,
+	NOTIFICATIONS,
 	PROXY_HOSTS,
 	REDIRECTION_HOSTS,
+	SECURITY,
 	type Section,
 	STREAMS,
+	TRAFFIC,
 	VIEW,
 } from "src/modules/Permissions";
 
@@ -32,7 +38,7 @@ interface MenuItem {
 	icon?: React.ElementType;
 	to?: string;
 	items?: MenuItem[];
-	permissionSection?: Section | typeof ADMIN;
+	permissionSection?: Section | Section[];
 	permission?: typeof VIEW | typeof MANAGE;
 }
 
@@ -90,22 +96,22 @@ const menuItems: MenuItem[] = [
 	{
 		icon: IconActivityHeartbeat,
 		label: "plus.menu.monitoring",
-		permissionSection: ADMIN,
+		permissionSection: [TRAFFIC, MONITORS, NOTIFICATIONS],
 		items: [
 			{
 				to: "/traffic",
 				label: "plus.menu.traffic",
-				permissionSection: ADMIN,
+				permissionSection: TRAFFIC,
 			},
 			{
 				to: "/monitors",
 				label: "plus.menu.monitors",
-				permissionSection: ADMIN,
+				permissionSection: MONITORS,
 			},
 			{
 				to: "/notifications",
 				label: "plus.menu.notifications",
-				permissionSection: ADMIN,
+				permissionSection: NOTIFICATIONS,
 			},
 		],
 	},
@@ -113,7 +119,7 @@ const menuItems: MenuItem[] = [
 		to: "/security",
 		icon: IconShieldLock,
 		label: "plus.menu.security",
-		permissionSection: ADMIN,
+		permissionSection: SECURITY,
 	},
 	{
 		to: "/users",
@@ -125,13 +131,13 @@ const menuItems: MenuItem[] = [
 		to: "/audit-log",
 		icon: IconBook,
 		label: "auditlogs",
-		permissionSection: ADMIN,
+		permissionSection: AUDIT_LOG,
 	},
 	{
 		to: "/logs",
 		icon: IconFileText,
 		label: "logs",
-		permissionSection: ADMIN,
+		permissionSection: LOGS,
 	},
 	{
 		to: "/settings",

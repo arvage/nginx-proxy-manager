@@ -45,6 +45,42 @@
 			"enum": ["hidden", "view", "manage"],
 			"example": "hidden"
 		},
+		"traffic": {
+			"type": "string",
+			"description": "Live Traffic Permissions",
+			"enum": ["hidden", "view", "manage"],
+			"example": "hidden"
+		},
+		"monitors": {
+			"type": "string",
+			"description": "Uptime Monitors Permissions",
+			"enum": ["hidden", "view", "manage"],
+			"example": "hidden"
+		},
+		"notifications": {
+			"type": "string",
+			"description": "Notifications Permissions",
+			"enum": ["hidden", "view", "manage"],
+			"example": "hidden"
+		},
+		"security": {
+			"type": "string",
+			"description": "Security Permissions",
+			"enum": ["hidden", "view", "manage"],
+			"example": "hidden"
+		},
+		"logs": {
+			"type": "string",
+			"description": "Logs Permissions",
+			"enum": ["hidden", "view"],
+			"example": "hidden"
+		},
+		"audit_log": {
+			"type": "string",
+			"description": "Audit Log Permissions",
+			"enum": ["hidden", "view"],
+			"example": "hidden"
+		},
 		"meta": {
 			"type": "object",
 			"description": "Permission metadata",

@@ -3,10 +3,10 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import Alert from "react-bootstrap/Alert";
 import { GeoLabel, HasPermission, LoadingPage, liveTrafficChart, TimeChart } from "src/components";
-import { useGeoipSettings, useTrafficLive, useTrafficSettings } from "src/hooks";
+import { useGeoipSettings, usePermission, useTrafficLive, useTrafficSettings } from "src/hooks";
 import { showBanModal } from "src/modals/BanModal";
 import { showTrafficExclusionsModal } from "src/modals/TrafficExclusionsModal";
-import { ADMIN, VIEW } from "src/modules/Permissions";
+import { MANAGE, SECURITY, TRAFFIC, VIEW } from "src/modules/Permissions";
 import { formatBytes, formatNumber, statusColor, t } from "src/modules/Plus";
 import type { TrafficTopRow } from "src/api/backend";
 
@@ -138,7 +138,9 @@ function TrafficDashboard() {
 	const [hoverPaused, setHoverPaused] = useState(false);
 	const queryClient = useQueryClient();
 	const { data, isLoading, isError, error } = useTrafficLive(window, host, paused || hoverPaused);
-	const { data: geoip } = useGeoipSettings();
+	const canManage = usePermission(TRAFFIC, MANAGE);
+	const canBan = usePermission(SECURITY, MANAGE);
+	const { data: geoip } = useGeoipSettings(usePermission(SECURITY, VIEW));
 	const { data: exclusions } = useTrafficSettings();
 	const exclusionCount = exclusions
 		? exclusions.excludeIps.length + exclusions.excludeHosts.length + exclusions.excludePaths.length
@@ -230,16 +232,18 @@ function TrafficDashboard() {
 						</button>
 					))}
 				</div>
-				<button
-					type="button"
-					className="btn btn-sm btn-outline-secondary"
-					onClick={showTrafficExclusionsModal}
-					title={t("plus.traffic.exclusions-title")}
-				>
-					<IconFilterOff size={16} className="me-1" />
-					{t("plus.traffic.exclusions")}
-					{exclusionCount > 0 && <span className="badge bg-blue-lt ms-2">{exclusionCount}</span>}
-				</button>
+				{canManage && (
+					<button
+						type="button"
+						className="btn btn-sm btn-outline-secondary"
+						onClick={showTrafficExclusionsModal}
+						title={t("plus.traffic.exclusions-title")}
+					>
+						<IconFilterOff size={16} className="me-1" />
+						{t("plus.traffic.exclusions")}
+						{exclusionCount > 0 && <span className="badge bg-blue-lt ms-2">{exclusionCount}</span>}
+					</button>
+				)}
 				<button
 					type="button"
 					className="btn btn-sm btn-outline-secondary"
@@ -344,7 +348,7 @@ function TrafficDashboard() {
 					<TopTable title={t("plus.traffic.top-hosts")} rows={data.topHosts} onPick={setHost} />
 				</div>
 				<div className="col-lg-4">
-					<TopTable title={t("plus.traffic.top-ips")} rows={data.topIps} onBan={ban} mono />
+					<TopTable title={t("plus.traffic.top-ips")} rows={data.topIps} onBan={canBan ? ban : undefined} mono />
 				</div>
 				<div className="col-lg-4">
 					<TopTable title={t("plus.traffic.top-paths")} rows={data.topPaths} mono />
@@ -402,7 +406,7 @@ function TrafficDashboard() {
 										) : null}
 										{r.banned ? (
 											<span className="badge bg-red-lt ms-1">{t("plus.security.banned")}</span>
-										) : (
+										) : canBan ? (
 											<button
 												type="button"
 												className="btn btn-sm btn-ghost-danger btn-icon ms-1"
@@ -412,7 +416,7 @@ function TrafficDashboard() {
 											>
 												<IconBan size={14} />
 											</button>
-										)}
+										) : null}
 									</td>
 									<td className="text-end">{r.rtMs ?? "-"}</td>
 									<td className="text-end text-secondary">{formatBytes(r.bytes)}</td>
@@ -448,7 +452,7 @@ function TrafficDashboard() {
 }
 
 const Traffic = () => (
-	<HasPermission section={ADMIN} permission={VIEW} pageLoading loadingNoLogo>
+	<HasPermission section={TRAFFIC} permission={VIEW} pageLoading loadingNoLogo>
 		<TrafficDashboard />
 	</HasPermission>
 );

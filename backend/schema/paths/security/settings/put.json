@@ -7,7 +7,7 @@
 	"security": [
 		{
 			"bearerAuth": [
-				"admin"
+				"security.manage"
 			]
 		}
 	],

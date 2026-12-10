@@ -36,10 +36,11 @@ export const useSecuritySettings = () =>
 		queryFn: getSecuritySettings,
 	});
 
-export const useSecurityStats = () =>
+export const useSecurityStats = (enabled = true) =>
 	useQuery<SecurityStats, Error>({
 		queryKey: ["security-stats"],
 		queryFn: getSecurityStats,
+		enabled,
 		refetchInterval: 15 * 1000,
 	});
 
@@ -76,11 +77,11 @@ const usePageVisible = () => {
  * Live traffic, pushed by the server every second over Server-Sent Events. While the stream is
  * down (connecting, a proxy that blocks it, an error) it falls back to polling every 2 seconds.
  */
-export const useTrafficLive = (window: number, host?: string, paused = false) => {
+export const useTrafficLive = (window: number, host?: string, paused = false, enabled = true) => {
 	const queryClient = useQueryClient();
 	const visible = usePageVisible();
 	const [streaming, setStreaming] = useState(false);
-	const active = !paused && visible;
+	const active = enabled && !paused && visible;
 
 	useEffect(() => {
 		if (!active) return;
@@ -126,6 +127,7 @@ export const useTrafficLive = (window: number, host?: string, paused = false) =>
 	return useQuery<TrafficLive, Error>({
 		queryKey: ["traffic-live", { window, host }],
 		queryFn: () => getTrafficLive(window, host),
+		enabled,
 		refetchInterval: paused || streaming ? false : 2000,
 		placeholderData: (prev) => prev,
 	});
@@ -137,17 +139,19 @@ export const useTrafficSettings = () =>
 		queryFn: getTrafficSettings,
 	});
 
-export const usePlusOverview = () =>
+export const usePlusOverview = (enabled = true) =>
 	useQuery({
 		queryKey: ["plus-overview"],
 		queryFn: getPlusOverview,
+		enabled,
 		refetchInterval: 15 * 1000,
 	});
 
-export const useGeoipSettings = () =>
+export const useGeoipSettings = (enabled = true) =>
 	useQuery<GeoipSettings, Error>({
 		queryKey: ["geoip-settings"],
 		queryFn: getGeoipSettings,
+		enabled,
 		// Poll while a download runs
 		refetchInterval: (q) => (q.state.data?.status?.updating ? 3000 : false),
 	});

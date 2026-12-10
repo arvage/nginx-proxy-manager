@@ -137,6 +137,29 @@ const toHostOptions = (rows) =>
 		label: Array.isArray(row.domain_names) ? row.domain_names.join(", ") : `Host #${row.id}`,
 	}));
 
+const HOST_INTERNALS = {
+	proxy: internalProxyHost,
+	redirection: internalRedirectionHost,
+	dead: internalDeadHost,
+	stream: internalStream,
+};
+
+const HOST_PERMISSIONS = {
+	proxy: "proxy_hosts",
+	redirection: "redirection_hosts",
+	dead: "dead_hosts",
+	stream: "streams",
+};
+
+/**
+ * Hosts of one type that the caller can see; none if that section is hidden from them.
+ */
+const visibleHosts = async (access, type) => {
+	const level = access.getPermissions()?.[HOST_PERMISSIONS[type]];
+	if (!access.isAdmin() && !["view", "manage"].includes(level)) return [];
+	return HOST_INTERNALS[type].getAll(access);
+};
+
 const internalLogViewer = {
 	/**
 	 * Lists the log sources available for the log viewer: the system (backend)
@@ -150,10 +173,10 @@ const internalLogViewer = {
 		await access.can("logs:list");
 
 		const [proxyHosts, redirectionHosts, deadHosts, streams] = await Promise.all([
-			internalProxyHost.getAll(access),
-			internalRedirectionHost.getAll(access),
-			internalDeadHost.getAll(access),
-			internalStream.getAll(access),
+			visibleHosts(access, "proxy"),
+			visibleHosts(access, "redirection"),
+			visibleHosts(access, "dead"),
+			visibleHosts(access, "stream"),
 		]);
 
 		return {
@@ -190,6 +213,10 @@ const internalLogViewer = {
 		await access.can("logs:list");
 
 		const filePath = resolveFilePath(data);
+		if (data.type === "host" && !access.isAdmin()) {
+			// Throws unless the caller can see this host
+			await HOST_INTERNALS[data.host_type].get(access, { id: data.host_id });
+		}
 		const lines = Math.min(Math.max(data.lines || DEFAULT_LINES, 1), MAX_LINES);
 
 		let result;

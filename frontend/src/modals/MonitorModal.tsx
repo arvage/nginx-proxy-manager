@@ -5,7 +5,8 @@ import { Alert } from "react-bootstrap";
 import Modal from "react-bootstrap/Modal";
 import { createMonitor, type Monitor, type MonitorInput, type MonitorType, updateMonitor } from "src/api/backend";
 import { Button } from "src/components";
-import { useProxyHosts } from "src/hooks";
+import { usePermission, useProxyHosts } from "src/hooks";
+import { PROXY_HOSTS, VIEW } from "src/modules/Permissions";
 import { t } from "src/modules/Plus";
 import { showSuccess } from "src/notifications";
 
@@ -21,7 +22,7 @@ const showMonitorModal = (props: ShowProps = {}) => {
 
 const MonitorModal = EasyModal.create(({ monitor, visible, remove }: Props) => {
 	const queryClient = useQueryClient();
-	const { data: proxyHosts } = useProxyHosts();
+	const { data: proxyHosts } = useProxyHosts(undefined, { enabled: usePermission(PROXY_HOSTS, VIEW) });
 	const [form, setForm] = useState<MonitorInput>(
 		monitor
 			? {

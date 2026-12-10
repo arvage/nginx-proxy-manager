@@ -2,6 +2,26 @@ import errs from "../lib/error.js";
 import { castJsonIfNeed } from "../lib/helpers.js";
 import auditLogModel from "../models/audit-log.js";
 
+const SECRET_KEYS = ["dns_provider_credentials", "certificate_key"];
+
+/**
+ * Certificate entries can contain DNS provider credentials and private keys. Admins only.
+ */
+const withoutSecrets = (value) => {
+	if (Array.isArray(value)) return value.map(withoutSecrets);
+	if (!value || typeof value !== "object") return value;
+	return Object.fromEntries(
+		Object.entries(value)
+			.filter(([key]) => !SECRET_KEYS.includes(key))
+			.map(([key, v]) => [key, withoutSecrets(v)]),
+	);
+};
+
+const cleanRow = (access, row) => {
+	if (!access.isAdmin()) row.meta = withoutSecrets(row.meta);
+	return row;
+};
+
 const internalAuditLog = {
 	/**
 	 * All logs
@@ -32,7 +52,8 @@ const internalAuditLog = {
 			query.withGraphFetched(`[${expand.join(", ")}]`);
 		}
 
-		return await query;
+		const rows = await query;
+		return rows.map((row) => cleanRow(access, row));
 	},
 
 	/**
@@ -57,7 +78,7 @@ const internalAuditLog = {
 			throw new errs.ItemNotFoundError(data.id);
 		}
 
-		return row;
+		return cleanRow(access, row);
 	},
 
 	/**
